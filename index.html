@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Manager Tool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 Email Manager</h1>
+            <p class="subtitle">Quản lý danh sách email dễ dàng</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <h2>Nhập danh sách email</h2>
+                <textarea 
+                    id="emailInput" 
+                    class="email-input" 
+                    placeholder="Dán danh sách email, mỗi email một dòng&#10;Ví dụ:&#10;siyonadorsa@gmx.com&#10;gustavorothj@gmx.com&#10;tim.beilrode@gmx.com"
+                ></textarea>
+                <div class="input-buttons">
+                    <button class="btn btn-primary" onclick="parseEmails()">
+                        ➕ Thêm vào danh sách
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearInput()">
+                        🗑️ Xóa input
+                    </button>
+                </div>
+            </section>
+
+            <!-- Email List Section -->
+            <section class="email-section">
+                <h2>Danh sách email (<span id="emailCount">0</span>)</h2>
+                <div id="emailList" class="email-list">
+                    <p class="empty-message">Chưa có email nào, hãy thêm mới</p>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section">
+                <div class="history-header">
+                    <h2>📋 Lịch sử thao tác</h2>
+                    <button class="btn btn-small" onclick="clearHistory()">🗑️ Xóa lịch sử</button>
+                </div>
+                <div id="historyList" class="history-list">
+                    <p class="empty-message">Chưa có thao tác nào</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
