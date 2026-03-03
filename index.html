@@ -3,56 +3,773 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Email Manager Tool</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Email Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0f;
+            --surface: #13131a;
+            --surface2: #1a1a24;
+            --border: #2a2a38;
+            --border-bright: #3d3d55;
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --accent3: #43e97b;
+            --text: #e8e8f0;
+            --text-dim: #8888aa;
+            --text-muted: #44445a;
+            --mono: 'DM Mono', monospace;
+            --sans: 'Syne', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse 60% 40% at 20% 20%, rgba(108,99,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 60% at 80% 80%, rgba(67,233,123,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 30% at 60% 10%, rgba(255,101,132,0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .header-left h1 {
+            font-size: 2.4em;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1;
+            color: #fff;
+        }
+
+        .header-left h1 span {
+            color: var(--accent);
+        }
+
+        .header-sub {
+            font-family: var(--mono);
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .header-badge {
+            font-family: var(--mono);
+            font-size: 0.75em;
+            color: var(--accent3);
+            background: rgba(67,233,123,0.08);
+            border: 1px solid rgba(67,233,123,0.2);
+            padding: 6px 14px;
+            border-radius: 100px;
+            letter-spacing: 1px;
+        }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        /* PANEL */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .panel:nth-child(2) { animation-delay: 0.05s; }
+        .panel:nth-child(3) { animation-delay: 0.1s; }
+
+        .panel-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface2);
+        }
+
+        .panel-title {
+            font-size: 0.75em;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .panel-title-icon {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* INPUT SECTION */
+        .input-area {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.82em;
+            padding: 14px;
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            line-height: 1.7;
+        }
+
+        textarea::placeholder { color: var(--text-muted); }
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+        }
+
+        .hint {
+            font-family: var(--mono);
+            font-size: 0.72em;
+            color: var(--text-muted);
+            margin-top: 8px;
+            padding: 0 2px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            font-family: var(--sans);
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #7c74ff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108,99,255,0.35);
+        }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            border-color: var(--border-bright);
+            color: var(--text);
+            background: var(--surface2);
+        }
+
+        /* EMAIL COUNT CHIP */
+        .count-chip {
+            font-family: var(--mono);
+            font-size: 0.72em;
+            font-weight: 500;
+            background: rgba(108,99,255,0.15);
+            color: var(--accent);
+            border: 1px solid rgba(108,99,255,0.3);
+            padding: 3px 10px;
+            border-radius: 100px;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        /* EMAIL LIST */
+        .email-scroll {
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .email-scroll::-webkit-scrollbar { width: 4px; }
+        .email-scroll::-webkit-scrollbar-track { background: transparent; }
+        .email-scroll::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+        .email-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: border-color 0.2s, transform 0.15s;
+            animation: slideIn 0.25s ease both;
+        }
+
+        .email-card:hover {
+            border-color: var(--border-bright);
+            transform: translateX(2px);
+        }
+
+        .email-num {
+            font-family: var(--mono);
+            font-size: 0.7em;
+            color: var(--text-muted);
+            min-width: 22px;
+            text-align: right;
+        }
+
+        .email-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .email-text {
+            font-family: var(--mono);
+            font-size: 0.84em;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-text .em-user { color: #a78bfa; font-weight: 500; }
+        .email-text .em-at { color: var(--text-muted); }
+        .email-text .em-domain { color: var(--text-dim); }
+
+        .email-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            background: var(--surface);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        .icon-btn:hover { transform: scale(1.1); }
+        .icon-btn.copy-user:hover { background: rgba(108,99,255,0.2); color: #a78bfa; border-color: rgba(108,99,255,0.4); }
+        .icon-btn.copy-full:hover { background: rgba(67,233,123,0.15); color: var(--accent3); border-color: rgba(67,233,123,0.3); }
+        .icon-btn.del:hover { background: rgba(255,101,132,0.15); color: var(--accent2); border-color: rgba(255,101,132,0.3); }
+
+        .tooltip-wrapper {
+            position: relative;
+        }
+        .tooltip-wrapper:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #fff;
+            font-family: var(--mono);
+            font-size: 0.7em;
+            padding: 4px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+            filter: grayscale(1);
+            opacity: 0.4;
+        }
+        .empty-state p {
+            font-family: var(--mono);
+            font-size: 0.8em;
+        }
+
+        /* HISTORY */
+        .history-scroll {
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .history-scroll::-webkit-scrollbar { width: 4px; }
+        .history-scroll::-webkit-scrollbar-track { background: transparent; }
+        .history-scroll::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+        .history-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            margin-bottom: 7px;
+            position: relative;
+            transition: border-color 0.2s;
+            animation: slideIn 0.25s ease both;
+        }
+
+        .history-item:hover { border-color: var(--border-bright); }
+
+        .history-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .history-action-tag {
+            font-size: 0.68em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .tag-add { background: rgba(67,233,123,0.12); color: var(--accent3); }
+        .tag-copy { background: rgba(108,99,255,0.12); color: #a78bfa; }
+        .tag-del { background: rgba(255,101,132,0.12); color: var(--accent2); }
+        .tag-restore { background: rgba(255,165,0,0.12); color: #ffa500; }
+
+        .history-time {
+            font-family: var(--mono);
+            font-size: 0.65em;
+            color: var(--text-muted);
+        }
+
+        .history-email-text {
+            font-family: var(--mono);
+            font-size: 0.75em;
+            color: var(--text-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        .btn-restore {
+            font-family: var(--mono);
+            font-size: 0.65em;
+            padding: 4px 10px;
+            border: 1px solid rgba(255,165,0,0.25);
+            background: rgba(255,165,0,0.08);
+            color: #ffa500;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-restore:hover {
+            background: rgba(255,165,0,0.18);
+            border-color: rgba(255,165,0,0.5);
+        }
+
+        .btn-clear-hist {
+            font-family: var(--mono);
+            font-size: 0.68em;
+            padding: 4px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-clear-hist:hover {
+            border-color: var(--accent2);
+            color: var(--accent2);
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .toast {
+            font-family: var(--mono);
+            font-size: 0.78em;
+            padding: 12px 18px;
+            border-radius: 10px;
+            background: var(--surface2);
+            border: 1px solid var(--border-bright);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: toastIn 0.3s ease both;
+            max-width: 280px;
+        }
+
+        .toast-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .toast.success .toast-dot { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); }
+        .toast.error .toast-dot { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+        .toast.info .toast-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+        .toast.out { animation: toastOut 0.25s ease forwards; }
+
+        /* DIVIDER */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes toastIn { from { opacity:0; transform:translateY(12px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes toastOut { from { opacity:1; transform:translateY(0) scale(1); } to { opacity:0; transform:translateY(6px) scale(0.95); } }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+            .panel:nth-child(1) { grid-column: 1/-1; }
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .panel:nth-child(1), .panel:nth-child(2), .panel:nth-child(3) { grid-column: 1/-1; }
+            header { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📧 Email Manager</h1>
-            <p class="subtitle">Quản lý danh sách email dễ dàng</p>
-        </header>
+<div class="container">
+    <header>
+        <div class="header-left">
+            <h1>📧 Email<span>Manager</span></h1>
+            <p class="header-sub">// Quản lý danh sách email dễ dàng</p>
+        </div>
+        <div class="header-badge">v1.0 RUNNING</div>
+    </header>
 
-        <div class="main-content">
-            <!-- Input Section -->
-            <section class="input-section">
-                <h2>Nhập danh sách email</h2>
-                <textarea 
-                    id="emailInput" 
-                    class="email-input" 
-                    placeholder="Dán danh sách email, mỗi email một dòng&#10;Ví dụ:&#10;siyonadorsa@gmx.com&#10;gustavorothj@gmx.com&#10;tim.beilrode@gmx.com"
-                ></textarea>
-                <div class="input-buttons">
+    <div class="grid">
+        <!-- INPUT PANEL -->
+        <div class="panel" style="animation-delay:0s">
+            <div class="panel-header">
+                <span class="panel-title"><span class="panel-title-icon"></span>Nhập email</span>
+            </div>
+            <div class="panel-body">
+                <div class="input-area">
+                    <textarea id="emailInput" placeholder="Dán danh sách email vào đây&#10;Mỗi email một dòng&#10;&#10;Ví dụ:&#10;siyonadorsa@gmx.com&#10;gustavorothj@gmx.com&#10;tim.beilrode@gmx.com"></textarea>
+                    <p class="hint">// Ctrl+Enter để thêm nhanh</p>
+                </div>
+                <div class="btn-group">
                     <button class="btn btn-primary" onclick="parseEmails()">
-                        ➕ Thêm vào danh sách
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Thêm vào danh sách
                     </button>
-                    <button class="btn btn-secondary" onclick="clearInput()">
-                        🗑️ Xóa input
+                    <button class="btn btn-ghost" onclick="clearInput()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        Xóa nội dung
                     </button>
                 </div>
-            </section>
+            </div>
+        </div>
 
-            <!-- Email List Section -->
-            <section class="email-section">
-                <h2>Danh sách email (<span id="emailCount">0</span>)</h2>
-                <div id="emailList" class="email-list">
-                    <p class="empty-message">Chưa có email nào, hãy thêm mới</p>
+        <!-- EMAIL LIST PANEL -->
+        <div class="panel" style="animation-delay:0.05s">
+            <div class="panel-header">
+                <span class="panel-title"><span class="panel-title-icon" style="background:var(--accent3);box-shadow:0 0 8px var(--accent3)"></span>Danh sách</span>
+                <span class="count-chip" id="emailCount">0</span>
+            </div>
+            <div class="panel-body">
+                <div class="email-scroll" id="emailList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>Chưa có email nào</p>
+                    </div>
                 </div>
-            </section>
+            </div>
+        </div>
 
-            <!-- History Section -->
-            <section class="history-section">
-                <div class="history-header">
-                    <h2>📋 Lịch sử thao tác</h2>
-                    <button class="btn btn-small" onclick="clearHistory()">🗑️ Xóa lịch sử</button>
+        <!-- HISTORY PANEL -->
+        <div class="panel" style="animation-delay:0.1s">
+            <div class="panel-header">
+                <span class="panel-title"><span class="panel-title-icon" style="background:var(--accent2);box-shadow:0 0 8px var(--accent2)"></span>Lịch sử</span>
+                <button class="btn-clear-hist" onclick="clearHistory()">Xóa</button>
+            </div>
+            <div class="panel-body">
+                <div class="history-scroll" id="historyList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>Chưa có thao tác nào</p>
+                    </div>
                 </div>
-                <div id="historyList" class="history-list">
-                    <p class="empty-message">Chưa có thao tác nào</p>
-                </div>
-            </section>
+            </div>
         </div>
     </div>
+</div>
 
-    <script src="script.js"></script>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+let emails = [];
+let history = [];
+
+function parseEmails() {
+    const input = document.getElementById('emailInput').value.trim();
+    if (!input) { showToast('Vui lòng nhập email', 'error'); return; }
+
+    const list = input.split('\n').map(e => e.trim()).filter(e => e && isValidEmail(e));
+    if (!list.length) { showToast('Không tìm thấy email hợp lệ', 'error'); return; }
+
+    let added = 0;
+    list.forEach(email => {
+        if (!emails.includes(email)) {
+            emails.push(email);
+            addHistory('add', email);
+            added++;
+        }
+    });
+
+    if (added > 0) showToast(`Đã thêm ${added} email`, 'success');
+    else showToast('Các email đã tồn tại', 'info');
+    clearInput();
+    renderEmails();
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function renderEmails() {
+    const el = document.getElementById('emailList');
+    const countEl = document.getElementById('emailCount');
+    countEl.textContent = emails.length;
+
+    if (!emails.length) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Chưa có email nào</p></div>`;
+        return;
+    }
+
+    el.innerHTML = emails.map((email, i) => {
+        const [user, domain] = email.split('@');
+        return `<div class="email-card">
+            <span class="email-num">${i+1}</span>
+            <div class="email-info">
+                <div class="email-text">
+                    <span class="em-user">${escHtml(user)}</span><span class="em-at">@</span><span class="em-domain">${escHtml(domain)}</span>
+                </div>
+            </div>
+            <div class="email-actions">
+                <div class="tooltip-wrapper" data-tip="Copy username">
+                    <button class="icon-btn copy-user" onclick="copyUsername('${escAttr(user)}','${escAttr(email)}')">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    </button>
+                </div>
+                <div class="tooltip-wrapper" data-tip="Copy email">
+                    <button class="icon-btn copy-full" onclick="copyFull('${escAttr(email)}')">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v4H4z"/><path d="M4 12h10"/><path d="M4 16h6"/><path d="M14 12v8m0 0l3-3m-3 3l-3-3"/></svg>
+                    </button>
+                </div>
+                <div class="tooltip-wrapper" data-tip="Xóa">
+                    <button class="icon-btn del" onclick="deleteEmail(${i})">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return s.replace(/'/g,"\\'"); }
+
+function copyUsername(user, email) {
+    copyText(user);
+    showToast(`Copied: ${user}`, 'success');
+    addHistory('copy', email, `username: ${user}`);
+}
+
+function copyFull(email) {
+    copyText(email);
+    showToast(`Copied: ${email}`, 'success');
+    addHistory('copy', email, 'full email');
+}
+
+function deleteEmail(idx) {
+    const email = emails[idx];
+    emails.splice(idx, 1);
+    addHistory('del', email);
+    showToast(`Đã xóa: ${email}`, 'error');
+    renderEmails();
+}
+
+function restoreEmail(email) {
+    if (emails.includes(email)) { showToast('Email đã tồn tại', 'info'); return; }
+    emails.unshift(email); // Add to TOP
+    showToast(`Đã khôi phục: ${email}`, 'success');
+    addHistory('restore', email);
+    renderEmails();
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text).catch(() => {
+        const t = document.createElement('textarea');
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        document.body.removeChild(t);
+    });
+}
+
+function clearInput() { document.getElementById('emailInput').value = ''; }
+
+function clearHistory() {
+    if (!confirm('Xóa toàn bộ lịch sử?')) return;
+    history = [];
+    renderHistory();
+    showToast('Đã xóa lịch sử', 'info');
+}
+
+function addHistory(type, email, details='') {
+    const now = new Date().toLocaleString('vi-VN');
+    history.unshift({ type, email, details, time: now, id: Date.now() });
+    if (history.length > 50) history = history.slice(0, 50);
+    renderHistory();
+}
+
+function renderHistory() {
+    const el = document.getElementById('historyList');
+    if (!history.length) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>Chưa có thao tác nào</p></div>`;
+        return;
+    }
+
+    const labels = { add: ['Thêm mới','tag-add'], copy: ['Copy','tag-copy'], del: ['Xóa','tag-del'], restore: ['Khôi phục','tag-restore'] };
+
+    el.innerHTML = history.map(item => {
+        const [label, cls] = labels[item.type] || ['Action','tag-copy'];
+        const detailHtml = item.details ? `<span style="color:var(--text-muted);margin-left:4px">(${escHtml(item.details)})</span>` : '';
+        const restoreBtn = item.type === 'del'
+            ? `<div class="history-footer"><button class="btn-restore" onclick="restoreEmail('${escAttr(item.email)}')">↩ Khôi phục</button></div>`
+            : '';
+        return `<div class="history-item">
+            <div class="history-meta">
+                <span class="history-action-tag ${cls}">${label}</span>
+                <span class="history-time">${item.time}</span>
+            </div>
+            <div class="history-email-text">${escHtml(item.email)}${detailHtml}</div>
+            ${restoreBtn}
+        </div>`;
+    }).join('');
+}
+
+function showToast(msg, type='success') {
+    const container = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span class="toast-dot"></span>${msg}`;
+    container.appendChild(t);
+    setTimeout(() => {
+        t.classList.add('out');
+        setTimeout(() => t.remove(), 280);
+    }, 2200);
+}
+
+// Init
+renderEmails();
+renderHistory();
+
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter' && document.activeElement === document.getElementById('emailInput')) {
+        parseEmails();
+    }
+});
+</script>
 </body>
 </html>
